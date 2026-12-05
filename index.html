@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Games</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #1d2b5a 0%, #0b0f1e 55%, #05070f 100%);
+    color: #fff;
+    min-height: 100vh;
+    padding: 40px 20px 60px;
+  }
+  header { text-align: center; margin-bottom: 40px; }
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #ff4d6d, #ffb703, #4cc9f0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header p { color: #9aa6c7; margin-top: 8px; font-size: 1.1rem; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 28px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  .card {
+    display: block;
+    text-decoration: none;
+    color: #fff;
+    background: #141a30;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.08);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .card:hover, .card:focus-visible {
+    transform: translateY(-8px) scale(1.02);
+    border-color: var(--accent);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.6), 0 0 25px var(--accent);
+    outline: none;
+  }
+  .card svg { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
+  .label {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    font-size: 1.35rem; font-weight: 800; letter-spacing: 1px;
+    border-top: 3px solid var(--accent);
+  }
+  .label span.play {
+    font-size: .85rem; font-weight: 700;
+    background: var(--accent); color: #000;
+    padding: 6px 14px; border-radius: 999px;
+  }
+  footer { text-align: center; color: #5d6890; margin-top: 50px; font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>All Games</h1>
+  <p>Click a picture to play</p>
+</header>
+
+<main class="grid">
+
+  <!-- KARTING -->
+  <a class="card" style="--accent:#ffb703" href="https://velichkovadim14-rgb.github.io/karting/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 400 250" role="img" aria-label="Go-kart on a race track">
+      <defs>
+        <linearGradient id="kSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec6ff"/><stop offset="1" stop-color="#c9ecff"/></linearGradient>
+        <pattern id="kerb" width="40" height="14" patternUnits="userSpaceOnUse"><rect width="20" height="14" fill="#e63946"/><rect x="20" width="20" height="14" fill="#fff"/></pattern>
+      </defs>
+      <rect width="400" height="250" fill="url(#kSky)"/>
+      <circle cx="340" cy="45" r="25" fill="#ffe066"/>
+      <path d="M0 130 Q100 95 200 125 T400 115 V160 H0Z" fill="#57cc99"/>
+      <rect y="150" width="400" height="14" fill="url(#kerb)"/>
+      <rect y="164" width="400" height="86" fill="#3d3d45"/>
+      <g stroke="#fff" stroke-width="4" stroke-dasharray="26 18" opacity=".7"><line x1="0" y1="225" x2="400" y2="225"/></g>
+      <!-- kart -->
+      <g transform="translate(95 128)">
+        <rect x="10" y="62" width="200" height="12" rx="6" fill="#222"/>
+        <path d="M20 62 L45 40 H160 L195 55 L200 62Z" fill="#ffb703"/>
+        <path d="M150 40 L190 52 L196 62 H150Z" fill="#fb8500"/>
+        <rect x="5" y="38" width="22" height="26" rx="4" fill="#fb8500"/>
+        <!-- driver -->
+        <rect x="92" y="18" width="30" height="26" rx="8" fill="#1d3557"/>
+        <circle cx="107" cy="8" r="17" fill="#e63946"/>
+        <rect x="104" y="2" width="20" height="9" rx="4" fill="#111" opacity=".85"/>
+        <line x1="125" y1="30" x2="142" y2="38" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+        <!-- number -->
+        <circle cx="70" cy="52" r="10" fill="#fff"/><text x="70" y="57" font-size="13" font-weight="900" text-anchor="middle" fill="#111" font-family="Arial">7</text>
+        <!-- wheels -->
+        <circle cx="40" cy="78" r="20" fill="#111"/><circle cx="40" cy="78" r="8" fill="#888"/>
+        <circle cx="175" cy="80" r="18" fill="#111"/><circle cx="175" cy="80" r="7" fill="#888"/>
+      </g>
+      <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8">
+        <line x1="20" y1="170" x2="80" y2="170"/><line x1="35" y1="185" x2="85" y2="185"/><line x1="10" y1="200" x2="70" y2="200"/>
+      </g>
+    </svg>
+    <div class="label">Karting <span class="play">PLAY ▶</span></div>
+  </a>
+
+  <!-- FIFA -->
+  <a class="card" style="--accent:#38b000" href="https://velichkovadim14-rgb.github.io/fifagh/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 400 250" role="img" aria-label="Football on a pitch in front of a goal">
+      <defs>
+        <pattern id="grass" width="80" height="250" patternUnits="userSpaceOnUse"><rect width="40" height="250" fill="#2d9a3e"/><rect x="40" width="40" height="250" fill="#35ad47"/></pattern>
+        <pattern id="net" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0 L10 10 M10 0 L0 10" stroke="#fff" stroke-width=".8" opacity=".55"/></pattern>
+        <radialGradient id="ballShade" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd4dc"/></radialGradient>
+      </defs>
+      <rect width="400" height="250" fill="#0b1a3a"/>
+      <!-- stadium lights / crowd -->
+      <rect width="400" height="70" fill="#162447"/>
+      <g fill="#ffffff" opacity=".18">
+        <circle cx="20" cy="40" r="4"/><circle cx="45" cy="50" r="4"/><circle cx="70" cy="38" r="4"/><circle cx="95" cy="52" r="4"/><circle cx="120" cy="42" r="4"/><circle cx="145" cy="55" r="4"/><circle cx="260" cy="45" r="4"/><circle cx="285" cy="55" r="4"/><circle cx="310" cy="40" r="4"/><circle cx="335" cy="52" r="4"/><circle cx="360" cy="43" r="4"/><circle cx="385" cy="55" r="4"/>
+      </g>
+      <circle cx="30" cy="12" r="8" fill="#fffbe0"/><circle cx="370" cy="12" r="8" fill="#fffbe0"/>
+      <rect y="70" width="400" height="180" fill="url(#grass)"/>
+      <!-- goal -->
+      <rect x="120" y="40" width="160" height="80" fill="url(#net)"/>
+      <path d="M120 120 V40 H280 V120" fill="none" stroke="#fff" stroke-width="6"/>
+      <!-- pitch lines -->
+      <path d="M60 120 H340 M90 120 V165 H310 V120 M0 240 H400" stroke="#fff" stroke-width="3" fill="none" opacity=".85"/>
+      <path d="M160 165 Q200 190 240 165" stroke="#fff" stroke-width="3" fill="none" opacity=".85"/>
+      <!-- ball -->
+      <ellipse cx="205" cy="232" rx="34" ry="7" fill="#000" opacity=".3"/>
+      <g transform="translate(200 195)">
+        <circle r="36" fill="url(#ballShade)" stroke="#222" stroke-width="2"/>
+        <polygon points="0,-13 12,-4 8,11 -8,11 -12,-4" fill="#111"/>
+        <g stroke="#222" stroke-width="2"><line x1="0" y1="-13" x2="0" y2="-34"/><line x1="12" y1="-4" x2="32" y2="-12"/><line x1="8" y1="11" x2="21" y2="28"/><line x1="-8" y1="11" x2="-21" y2="28"/><line x1="-12" y1="-4" x2="-32" y2="-12"/></g>
+        <path d="M-6 -36 L6 -36 L4 -30 L-4 -30Z M30 -20 L36 -8 L31 -6 L27 -16Z M-30 -20 L-36 -8 L-31 -6 L-27 -16Z M14 32 L26 24 L24 30Z M-14 32 L-26 24 L-24 30Z" fill="#111"/>
+      </g>
+      <text x="20" y="235" font-family="Arial Black, Arial" font-weight="900" font-size="22" fill="#fff" opacity=".9">GOAL!</text>
+    </svg>
+    <div class="label">FIFA <span class="play">PLAY ▶</span></div>
+  </a>
+
+  <!-- 2K NBA -->
+  <a class="card" style="--accent:#ff7b00" href="https://velichkovadim14-rgb.github.io/2KNBA/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 400 250" role="img" aria-label="Basketball flying into a hoop">
+      <defs>
+        <pattern id="wood" width="400" height="22" patternUnits="userSpaceOnUse"><rect width="400" height="22" fill="#d9a066"/><rect y="20" width="400" height="2" fill="#b07a45"/></pattern>
+        <radialGradient id="bb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffa64d"/><stop offset="1" stop-color="#d9480f"/></radialGradient>
+        <linearGradient id="arena" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1033"/><stop offset="1" stop-color="#3a1c5c"/></linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#arena)"/>
+      <g fill="#fff" opacity=".12"><circle cx="40" cy="30" r="20"/><circle cx="360" cy="25" r="22"/></g>
+      <rect y="185" width="400" height="65" fill="url(#wood)"/>
+      <path d="M0 200 Q200 175 400 200" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+      <!-- backboard & hoop -->
+      <rect x="282" y="40" width="10" height="150" fill="#555"/>
+      <rect x="230" y="30" width="90" height="62" rx="4" fill="#fff" fill-opacity=".85" stroke="#333" stroke-width="3"/>
+      <rect x="258" y="52" width="34" height="26" fill="none" stroke="#e63946" stroke-width="3"/>
+      <ellipse cx="260" cy="88" rx="30" ry="6" fill="none" stroke="#ff4d00" stroke-width="5"/>
+      <path d="M232 90 L242 128 H278 L288 90" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M236 92 L262 128 M248 92 L272 128 M262 92 L248 128 M276 92 L252 128 M286 92 L242 128 M240 108 H282" stroke="#fff" stroke-width="1.5" opacity=".9"/>
+      <!-- motion trail -->
+      <path d="M40 180 Q90 40 175 55" stroke="#ffa64d" stroke-width="4" stroke-dasharray="4 10" stroke-linecap="round" fill="none" opacity=".7"/>
+      <!-- ball -->
+      <g transform="translate(185 62) rotate(-20)">
+        <circle r="30" fill="url(#bb)" stroke="#5c1a00" stroke-width="2"/>
+        <g stroke="#3b1000" stroke-width="2.5" fill="none">
+          <line x1="-30" y1="0" x2="30" y2="0"/><line x1="0" y1="-30" x2="0" y2="30"/>
+          <path d="M-20 -22 Q-8 0 -20 22"/><path d="M20 -22 Q8 0 20 22"/>
+        </g>
+      </g>
+      <text x="22" y="236" font-family="Arial Black, Arial" font-weight="900" font-size="34" fill="#1a1033" opacity=".85">2K</text>
+    </svg>
+    <div class="label">2K NBA <span class="play">PLAY ▶</span></div>
+  </a>
+
+  <!-- F1 -->
+  <a class="card" style="--accent:#e10600" href="https://velichkovadim14-rgb.github.io/F1/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 400 250" role="img" aria-label="Formula 1 car racing past a chequered flag">
+      <defs>
+        <pattern id="check" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff"/><rect width="10" height="10" fill="#111"/><rect x="10" y="10" width="10" height="10" fill="#111"/></pattern>
+        <linearGradient id="fSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15151e"/><stop offset="1" stop-color="#38384a"/></linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#fSky)"/>
+      <!-- flag -->
+      <line x1="300" y1="20" x2="300" y2="140" stroke="#ccc" stroke-width="4"/>
+      <path d="M302 22 Q330 12 355 24 T395 26 V82 Q370 70 350 80 T302 78Z" fill="url(#check)" stroke="#111" stroke-width="1"/>
+      <!-- track -->
+      <rect y="150" width="400" height="100" fill="#2b2b33"/>
+      <rect y="146" width="400" height="6" fill="#fff"/>
+      <g stroke="#e10600" stroke-width="3" opacity=".6"><line x1="0" y1="245" x2="400" y2="245"/></g>
+      <!-- speed lines -->
+      <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55">
+        <line x1="5" y1="170" x2="60" y2="170"/><line x1="15" y1="188" x2="80" y2="188"/><line x1="0" y1="206" x2="55" y2="206"/>
+      </g>
+      <!-- car (side view) -->
+      <g transform="translate(55 150)">
+        <!-- rear wing -->
+        <rect x="18" y="8" width="10" height="34" fill="#111"/>
+        <rect x="6" y="2" width="40" height="12" rx="2" fill="#e10600"/>
+        <!-- body -->
+        <path d="M28 38 L60 30 H120 L140 18 H170 L185 32 L290 44 L300 54 H28Z" fill="#e10600"/>
+        <path d="M60 30 H120 L118 42 H62Z" fill="#b30000"/>
+        <path d="M185 32 L290 44 L292 48 H200Z" fill="#fff" opacity=".85"/>
+        <!-- halo & driver -->
+        <path d="M140 18 Q160 2 180 22" stroke="#111" stroke-width="5" fill="none"/>
+        <circle cx="158" cy="18" r="10" fill="#ffd60a"/>
+        <!-- front wing -->
+        <rect x="270" y="52" width="44" height="7" rx="2" fill="#111"/>
+        <rect x="304" y="42" width="6" height="18" fill="#e10600"/>
+        <!-- number -->
+        <text x="95" y="50" font-family="Arial Black, Arial" font-weight="900" font-size="14" fill="#fff">1</text>
+        <!-- wheels -->
+        <circle cx="60" cy="60" r="24" fill="#111"/><circle cx="60" cy="60" r="10" fill="#444" stroke="#e10600" stroke-width="3"/>
+        <circle cx="250" cy="62" r="22" fill="#111"/><circle cx="250" cy="62" r="9" fill="#444" stroke="#e10600" stroke-width="3"/>
+      </g>
+      <text x="20" y="60" font-family="Arial Black, Arial" font-style="italic" font-weight="900" font-size="54" fill="#e10600">F1</text>
+    </svg>
+    <div class="label">F1 <span class="play">PLAY ▶</span></div>
+  </a>
+
+  <!-- CHESS -->
+  <a class="card" style="--accent:#c9a227" href="https://velichkovadim14-rgb.github.io/chess/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 400 250" role="img" aria-label="Chess king and knight on a chessboard">
+      <defs>
+        <pattern id="board" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#eed8b0"/><rect width="40" height="40" fill="#b5835a"/><rect x="40" y="40" width="40" height="40" fill="#b5835a"/></pattern>
+        <linearGradient id="cBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1d12"/><stop offset="1" stop-color="#4a3221"/></linearGradient>
+        <linearGradient id="white" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfcfcf"/></linearGradient>
+        <linearGradient id="black" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#444"/><stop offset="1" stop-color="#111"/></linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#cBg)"/>
+      <g transform="translate(0 120) skewX(-20) scale(1 .55)">
+        <rect x="40" y="0" width="400" height="240" fill="url(#board)"/>
+      </g>
+      <!-- black king -->
+      <g transform="translate(130 40)" fill="url(#black)" stroke="#000" stroke-width="2">
+        <rect x="-4" y="0" width="8" height="26"/><rect x="-12" y="8" width="24" height="8"/>
+        <path d="M-22 40 Q0 20 22 40 L16 110 H-16Z"/>
+        <rect x="-26" y="108" width="52" height="12" rx="3"/><rect x="-32" y="118" width="64" height="14" rx="4"/>
+        <ellipse cx="0" cy="40" rx="24" ry="7"/>
+      </g>
+      <!-- white knight -->
+      <g transform="translate(255 65)" fill="url(#white)" stroke="#333" stroke-width="2">
+        <path d="M-25 85 Q-30 40 -10 15 Q0 -10 20 -5 L18 5 Q40 15 38 40 L28 46 L18 36 Q8 42 2 55 Q20 70 25 85Z"/>
+        <circle cx="14" cy="10" r="3" fill="#333"/>
+        <rect x="-32" y="83" width="62" height="12" rx="3"/><rect x="-38" y="93" width="74" height="14" rx="4"/>
+      </g>
+      <!-- shadows -->
+      <ellipse cx="130" cy="176" rx="40" ry="6" fill="#000" opacity=".25"/>
+      <ellipse cx="255" cy="176" rx="44" ry="6" fill="#000" opacity=".25"/>
+      <text x="200" y="30" font-family="Georgia, serif" font-size="26" fill="#f0d68a" text-anchor="middle" font-weight="bold" letter-spacing="6">CHECKMATE</text>
+    </svg>
+    <div class="label">Chess <span class="play">PLAY ▶</span></div>
+  </a>
+
+  <!-- FORZA HORIZON -->
+  <a class="card" style="--accent:#ff4fa3" href="https://velichkovadim14-rgb.github.io/FzForFein/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 400 250" role="img" aria-label="Sports car driving into a sunset on an open road">
+      <defs>
+        <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0ca3"/><stop offset=".5" stop-color="#f72585"/><stop offset="1" stop-color="#ffb703"/></linearGradient>
+        <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ff8500"/></linearGradient>
+        <linearGradient id="carBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cc9f0"/><stop offset="1" stop-color="#0077b6"/></linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#sunset)"/>
+      <circle cx="200" cy="130" r="60" fill="url(#sun)"/>
+      <g fill="url(#sunset)"><rect y="110" width="400" height="4"/><rect y="122" width="400" height="5"/><rect y="135" width="400" height="6"/></g>
+      <!-- mountains -->
+      <path d="M0 150 L60 100 L110 140 L170 90 L230 145 L290 95 L350 135 L400 105 V160 H0Z" fill="#240046"/>
+      <!-- palm trees -->
+      <g fill="#10002b">
+        <rect x="30" y="80" width="5" height="80" transform="rotate(-6 32 160)"/>
+        <path d="M28 82 Q5 70 -5 90 Q15 78 28 86 Q10 95 8 110 Q22 92 30 88 Q45 95 52 110 Q48 90 33 84 Q55 72 65 85 Q55 65 30 80Z"/>
+        <rect x="365" y="70" width="5" height="90" transform="rotate(6 367 160)"/>
+        <path d="M368 72 Q345 60 335 80 Q355 68 368 76 Q350 85 348 100 Q362 82 370 78 Q385 85 392 100 Q388 80 373 74 Q395 62 405 75 Q395 55 370 70Z"/>
+      </g>
+      <!-- road -->
+      <path d="M0 250 L175 155 H225 L400 250Z" fill="#1b1b2f"/>
+      <path d="M0 250 L175 155 H180 L12 250Z M400 250 L225 155 H220 L388 250Z" fill="#ffd60a"/>
+      <g fill="#fff"><polygon points="198,160 202,160 203,170 197,170"/><polygon points="196,180 204,180 206,196 194,196"/><polygon points="193,210 207,210 210,236 190,236"/></g>
+      <!-- car (rear view) -->
+      <g transform="translate(200 205)">
+        <ellipse cx="0" cy="34" rx="70" ry="7" fill="#000" opacity=".4"/>
+        <path d="M-60 25 L-55 0 Q-50 -10 -38 -12 L-28 -32 Q-20 -40 0 -40 Q20 -40 28 -32 L38 -12 Q50 -10 55 0 L60 25Z" fill="url(#carBody)"/>
+        <path d="M-24 -30 Q-18 -35 0 -35 Q18 -35 24 -30 L30 -14 H-30Z" fill="#10002b"/>
+        <rect x="-50" y="2" width="22" height="8" rx="3" fill="#ff006e"/><rect x="28" y="2" width="22" height="8" rx="3" fill="#ff006e"/>
+        <rect x="-16" y="10" width="32" height="10" rx="2" fill="#fff"/>
+        <rect x="-60" y="-14" width="120" height="5" rx="2" fill="#10002b"/>
+        <rect x="-58" y="20" width="18" height="16" rx="3" fill="#111"/><rect x="40" y="20" width="18" height="16" rx="3" fill="#111"/>
+      </g>
+      <text x="200" y="40" font-family="Arial Black, Arial" font-weight="900" font-size="30" fill="#fff" text-anchor="middle" letter-spacing="4">HORIZON</text>
+    </svg>
+    <div class="label">Forza Horizon <span class="play">PLAY ▶</span></div>
+  </a>
+
+  <!-- REALISTIC KARTING -->
+  <a class="card" style="--accent:#4cc9f0" href="https://velichkovadim14-rgb.github.io/rlk/dist/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 400 250" role="img" aria-label="Racing kart cornering on asphalt with tyre marks">
+      <defs>
+        <linearGradient id="rAsph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4e57"/><stop offset="1" stop-color="#22252b"/></linearGradient>
+        <radialGradient id="rLight" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+        <pattern id="rKerb" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="15" height="30" fill="#d62828"/><rect x="15" width="15" height="30" fill="#f1f1f1"/></pattern>
+        <linearGradient id="rHelm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#90e0ef"/><stop offset="1" stop-color="#0077b6"/></linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#rAsph)"/>
+      <!-- grass & kerb in corner -->
+      <path d="M0 0 H400 V40 Q260 40 200 110 Q160 160 0 170Z" fill="#2d6a4f"/>
+      <path d="M400 40 Q260 40 200 110 Q160 160 0 170 V185 Q170 175 212 122 Q268 55 400 55Z" fill="url(#rKerb)"/>
+      <!-- tyre marks -->
+      <g stroke="#111" stroke-width="6" fill="none" opacity=".55" stroke-linecap="round">
+        <path d="M400 120 Q300 110 250 160 Q215 200 120 230"/>
+        <path d="M400 140 Q310 132 262 175 Q228 210 135 245"/>
+      </g>
+      <!-- kart top-down -->
+      <g transform="translate(205 165) rotate(-35)">
+        <ellipse cx="0" cy="6" rx="42" ry="62" fill="#000" opacity=".35"/>
+        <!-- wheels -->
+        <rect x="-44" y="-50" width="16" height="26" rx="5" fill="#111"/><rect x="28" y="-50" width="16" height="26" rx="5" fill="#111"/>
+        <rect x="-50" y="22" width="20" height="30" rx="5" fill="#111"/><rect x="30" y="22" width="20" height="30" rx="5" fill="#111"/>
+        <!-- axles -->
+        <rect x="-36" y="-40" width="72" height="5" fill="#777"/><rect x="-40" y="34" width="80" height="6" fill="#777"/>
+        <!-- chassis -->
+        <path d="M-22 -60 H22 L26 -40 L30 45 Q30 58 0 60 Q-30 58 -30 45 L-26 -40Z" fill="#0096c7" stroke="#023e8a" stroke-width="2"/>
+        <rect x="-24" y="-64" width="48" height="10" rx="4" fill="#023e8a"/>
+        <!-- seat & driver -->
+        <ellipse cx="0" cy="18" rx="17" ry="22" fill="#222"/>
+        <path d="M-15 0 Q0 -16 15 0" stroke="#ffd60a" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <circle cx="0" cy="10" r="13" fill="url(#rHelm)" stroke="#03045e" stroke-width="2"/>
+        <rect x="-3" y="-3" width="6" height="26" fill="#fff" opacity=".8"/>
+        <!-- steering wheel -->
+        <circle cx="0" cy="-14" r="7" fill="none" stroke="#111" stroke-width="3"/>
+        <!-- number plate -->
+        <rect x="-10" y="-38" width="20" height="14" rx="2" fill="#ffd60a"/>
+        <text x="0" y="-27" font-family="Arial Black, Arial" font-size="11" font-weight="900" text-anchor="middle" fill="#111">24</text>
+      </g>
+      <rect width="400" height="250" fill="url(#rLight)"/>
+      <text x="380" y="232" font-family="Arial Black, Arial" font-weight="900" font-size="18" fill="#fff" text-anchor="end" opacity=".9" letter-spacing="2">REALISTIC</text>
+    </svg>
+    <div class="label">Realistic Karting <span class="play">PLAY ▶</span></div>
+  </a>
+
+</main>
+
+<footer>All my games in one place</footer>
+
+</body>
+</html>
