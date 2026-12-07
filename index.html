@@ -470,10 +470,13 @@
   // SHA-256 of the codes, so the codes themselves aren't written in the page
   var HASH = "2e0d436b41551ac761071e68deaded8cfd9e7ef6311753ac022accf5aad5bb01";
   var ADMIN_HASH = "bfa2cb56565853600a4445a66bc373184d00707c39931d0c48b38c7c3a30e501";
+  // Backup (emergency) admin code: always works in admin login, even after the normal admin code is locked
+  var BACKUP_HASH = "2a699130afcf5a41bbbb9f64753af3ba782626223eb0c0873f60fdb0971cd2d1";
   var LEN = 8;
   var code = "";
   var mode = "normal";          // "normal" | "admin" (typing admin code) | "panel" (admin panel open)
   var adminFails = 0, ADMIN_TRIES = 3, adminDisabled = false;
+  var backupFails = 0, backupDisabled = false;
 
   var gate = document.getElementById("gate");
   var title = gate.querySelector("h1");
@@ -551,14 +554,29 @@
     var h = await sha256(entered);
 
     if (mode === "admin") {
-      if (h === ADMIN_HASH) { adminFails = 0; openPanel(); return; }
+      if (h === BACKUP_HASH || (h === ADMIN_HASH && !adminDisabled)) {
+        adminFails = 0; adminDisabled = false; backupFails = 0;
+        openPanel(); return;
+      }
       shake();
+      if (adminDisabled) {                       // only the backup code is accepted now
+        backupFails++;
+        if (backupFails >= ADMIN_TRIES) {
+          backupDisabled = true;
+          normalMode();
+          setMsg("Admin login locked", "#ff4d6d");
+          if (blocked()) setTimeout(showBlock, 1500);
+        } else {
+          var bl = ADMIN_TRIES - backupFails;
+          setMsg("Wrong backup code! " + bl + (bl === 1 ? " try" : " tries") + " left");
+        }
+        return;
+      }
       adminFails++;
       if (adminFails >= ADMIN_TRIES) {
         adminDisabled = true;
-        normalMode();
-        setMsg("Admin login locked", "#ff4d6d");
-        if (blocked()) setTimeout(showBlock, 1500);
+        sub.textContent = "Admin code locked. Enter the BACKUP code";
+        setMsg("Admin code locked!", "#ff4d6d");
       } else {
         var al = ADMIN_TRIES - adminFails;
         setMsg("Wrong admin code! " + al + (al === 1 ? " try" : " tries") + " left");
@@ -601,14 +619,14 @@
 
   // ----- admin mode -----
   function adminMode() {
-    if (adminDisabled) { setMsg("Admin login locked", "#ff4d6d"); return; }
+    if (adminDisabled && backupDisabled) { setMsg("Admin login locked", "#ff4d6d"); return; }
     mode = "admin";
     clearInterval(timer);
     code = ""; draw();
     gate.classList.add("admin");
     keypad.classList.remove("blocked");
     title.textContent = "Admin";
-    sub.textContent = "Enter the admin code";
+    sub.textContent = adminDisabled ? "Admin code locked. Enter the BACKUP code" : "Enter the admin code";
     cancelAdmin.classList.remove("hidden");
     setMsg("");
   }
