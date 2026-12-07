@@ -97,6 +97,18 @@
   #gate h1 { cursor: default; user-select: none; -webkit-user-select: none; }
   #gate.admin h1 { background: linear-gradient(90deg, #ff4d6d, #c77dff); -webkit-background-clip: text; background-clip: text; }
   #gate.admin .go { background: #c77dff; border-color: #c77dff; }
+  #question { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(380px, 100%); }
+  #question .q { font-size: 1.3rem; font-weight: 800; text-align: center; }
+  #answer {
+    width: 100%; padding: 14px 16px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.15);
+    background: #141a30; color: #fff; font-size: 1.2rem; text-align: center; outline: none;
+  }
+  #answer:focus { border-color: #4cc9f0; }
+  #qSubmit {
+    width: 100%; padding: 14px; border-radius: 12px; border: none; background: #38b000; color: #fff;
+    font-size: 1.1rem; font-weight: 800; cursor: pointer;
+  }
+  #qSubmit:hover { filter: brightness(1.15); }
   .link { margin-top: 22px; background: none; border: none; color: #9aa6c7; font-size: 1rem; text-decoration: underline; cursor: pointer; }
   #panel {
     width: min(380px, 100%); background: #141a30; border: 2px solid #c77dff; border-radius: 18px;
@@ -130,6 +142,14 @@
     <button class="act" data-k="clear">CLEAR</button><button>0</button><button class="act go" data-k="enter">ENTER</button>
   </div>
   <button class="link hidden" id="cancelAdmin">Cancel</button>
+
+  <!-- Step 2 (double security): security question, shown after the right passcode -->
+  <div id="question" class="hidden">
+    <p class="q">🐶 What's the name of your first dog?</p>
+    <input id="answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type your answer">
+    <button id="qSubmit">Submit</button>
+    <button class="link" id="qBack">Back</button>
+  </div>
 
   <!-- Admin panel: opened by tapping the "Main Menu" title 5 times, then entering the admin code -->
   <div id="panel" class="hidden">
@@ -473,6 +493,8 @@
   var HASH = "2e0d436b41551ac761071e68deaded8cfd9e7ef6311753ac022accf5aad5bb01";
   var ADMIN_HASH = "bfa2cb56565853600a4445a66bc373184d00707c39931d0c48b38c7c3a30e501";
   // Backup (emergency) admin code: always works in admin login, even after the normal admin code is locked
+  // Security question answer (step 2), stored as SHA-256 of the lowercase answer
+  var ANSWER_HASH = "23ddda4810068cc44360dffd31b6c5a9ad13fb9e6a69c9354a5d1b07f1b9843f";
   var BACKUP_HASH = "2a699130afcf5a41bbbb9f64753af3ba782626223eb0c0873f60fdb0971cd2d1";
   var LEN = 8;
   var code = "";
@@ -593,11 +615,16 @@
     if (h === HASH) {
       setMsg("Correct!", "#38b000");
       dots.classList.add("ok");
-      setTimeout(enterGames, 500);
+      setTimeout(questionMode, 500);
       return;
     }
     shake();
-    if (adminDevice()) { setMsg("Wrong code, try again"); return; }   // admin device: never blocked
+    wrongTry("Wrong code!");
+  }
+
+  // Counts one wrong try (passcode or security answer) and blocks after 5
+  function wrongTry(text) {
+    if (adminDevice()) { setMsg(text + " Try again"); return; }   // admin device: never blocked
     var fails = getN("fails") + 1;
     if (fails >= TRIES) {
       var level = getN("level");
@@ -608,11 +635,45 @@
     } else {
       setN("fails", fails);
       var left = TRIES - fails;
-      setMsg("Wrong code! " + left + (left === 1 ? " try" : " tries") + " left");
+      setMsg(text + " " + left + (left === 1 ? " try" : " tries") + " left");
     }
   }
+
+  // ----- step 2: security question -----
+  var question = document.getElementById("question");
+  var answer = document.getElementById("answer");
+  function questionMode() {
+    mode = "question";
+    dots.classList.remove("ok");
+    [dots, keypad].forEach(function (el) { el.classList.add("hidden"); });
+    question.classList.remove("hidden");
+    sub.textContent = "Step 2: answer the security question";
+    setMsg("");
+    answer.value = "";
+    answer.focus();
+  }
+  async function checkAnswer() {
+    if (mode !== "question") return;
+    var a = answer.value.trim().toLowerCase();
+    if (!a) return;
+    if (await sha256(a) === ANSWER_HASH) {
+      setMsg("Correct!", "#38b000");
+      setTimeout(enterGames, 500);
+      return;
+    }
+    answer.value = "";
+    answer.classList.remove("shake"); void answer.offsetWidth; answer.classList.add("shake");
+    wrongTry("Wrong answer!");
+    if (blocked()) {                     // got blocked: go back to the keypad screen
+      question.classList.add("hidden");
+      normalMode();
+    }
+  }
+  document.getElementById("qSubmit").addEventListener("click", checkAnswer);
+  answer.addEventListener("keydown", function (e) { if (e.key === "Enter") checkAnswer(); });
+  document.getElementById("qBack").addEventListener("click", function () { question.classList.add("hidden"); normalMode(); });
   function press(k) {
-    if (mode === "panel") return;
+    if (mode === "panel" || mode === "question") return;
     if (mode === "normal" && blocked()) return;
     if (k === "clear") { code = ""; setMsg(""); }
     else if (k === "back") { code = code.slice(0, -1); }
@@ -642,6 +703,7 @@
     title.textContent = "Main Menu";
     sub.textContent = "Enter the passcode to get in";
     [dots, msg, keypad, sub].forEach(function (el) { el.classList.remove("hidden"); });
+    question.classList.add("hidden");
     cancelAdmin.classList.add("hidden");
     panel.classList.add("hidden");
     setMsg("");
