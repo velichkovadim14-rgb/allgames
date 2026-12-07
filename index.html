@@ -94,6 +94,24 @@
   .keypad.blocked button { opacity: .35; cursor: not-allowed; }
   .keypad.blocked button:hover { border-color: rgba(255,255,255,0.12); background: #141a30; }
   .keypad.blocked .go:hover { background: #38b000; border-color: #38b000; }
+  #gate h1 { cursor: default; user-select: none; -webkit-user-select: none; }
+  #gate.admin h1 { background: linear-gradient(90deg, #ff4d6d, #c77dff); -webkit-background-clip: text; background-clip: text; }
+  #gate.admin .go { background: #c77dff; border-color: #c77dff; }
+  .link { margin-top: 22px; background: none; border: none; color: #9aa6c7; font-size: 1rem; text-decoration: underline; cursor: pointer; }
+  #panel {
+    width: min(380px, 100%); background: #141a30; border: 2px solid #c77dff; border-radius: 18px;
+    padding: 22px; display: flex; flex-direction: column; gap: 12px; margin-top: 18px;
+  }
+  #panel .status { color: #c8cfe6; font-size: .95rem; line-height: 1.5; background: #0b0f1e; border-radius: 10px; padding: 12px 14px; }
+  #panel button {
+    padding: 14px; border-radius: 12px; border: none; font-size: 1.05rem; font-weight: 800; cursor: pointer;
+    color: #fff; background: #2a3358; transition: filter .15s;
+  }
+  #panel button:hover { filter: brightness(1.2); }
+  #panel .p-go { background: #38b000; }
+  #panel .p-unblock { background: #e85d04; }
+  #panel .p-device.on { background: #7b2cbf; }
+  .hidden { display: none !important; }
   .dots.ok .dot { background: #38b000; border-color: #38b000; }
 </style>
 </head>
@@ -109,6 +127,16 @@
     <button>4</button><button>5</button><button>6</button>
     <button>7</button><button>8</button><button>9</button>
     <button class="act" data-k="clear">CLEAR</button><button>0</button><button class="act go" data-k="enter">ENTER</button>
+  </div>
+  <button class="link hidden" id="cancelAdmin">Cancel</button>
+
+  <!-- Admin panel: opened by tapping the "Main Menu" title 5 times, then entering the admin code -->
+  <div id="panel" class="hidden">
+    <div class="status" id="status"></div>
+    <button class="p-go" id="pGo">▶ Go to games</button>
+    <button class="p-unblock" id="pUnblock">Unblock now &amp; reset tries</button>
+    <button class="p-device" id="pDevice"></button>
+    <button id="pBack">Back to Main Menu</button>
   </div>
 </div>
 
@@ -439,13 +467,22 @@
 
 <script>
 (function () {
-  // SHA-256 of the passcode, so the code itself isn't written in the page
+  // SHA-256 of the codes, so the codes themselves aren't written in the page
   var HASH = "2e0d436b41551ac761071e68deaded8cfd9e7ef6311753ac022accf5aad5bb01";
+  var ADMIN_HASH = "bfa2cb56565853600a4445a66bc373184d00707c39931d0c48b38c7c3a30e501";
   var LEN = 8;
   var code = "";
+  var mode = "normal";          // "normal" | "admin" (typing admin code) | "panel" (admin panel open)
+  var adminFails = 0, ADMIN_TRIES = 3, adminDisabled = false;
+
+  var gate = document.getElementById("gate");
+  var title = gate.querySelector("h1");
+  var sub = gate.querySelector(".sub");
   var dots = document.getElementById("dots");
   var msg = document.getElementById("msg");
   var keypad = document.getElementById("keypad");
+  var panel = document.getElementById("panel");
+  var cancelAdmin = document.getElementById("cancelAdmin");
 
   // Lockout: every 5 wrong tries blocks the keypad, for longer each time.
   var TRIES = 5;
@@ -453,28 +490,41 @@
   var timer = null;
   function getN(k) { return parseInt(localStorage.getItem("allgames-" + k), 10) || 0; }
   function setN(k, v) { localStorage.setItem("allgames-" + k, String(v)); }
+  function resetLock() { setN("fails", 0); setN("level", 0); setN("until", 0); }
+  function adminDevice() { return localStorage.getItem("allgames-admin-device") === "yes"; }
   function fmt(ms) {
     var t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
     var pad = function (n) { return String(n).padStart(2, "0"); };
     return h ? h + ":" + pad(m) + ":" + pad(sec) : m + ":" + pad(sec);
   }
-  function blocked() { return Date.now() < getN("until"); }
+  function blocked() { return !adminDevice() && Date.now() < getN("until"); }
+  function setMsg(text, color) { msg.style.color = color || ""; msg.textContent = text; }
+  function shake() { dots.classList.remove("shake"); void dots.offsetWidth; dots.classList.add("shake"); }
+
   function showBlock() {
     clearInterval(timer);
     keypad.classList.add("blocked");
     code = ""; draw();
     function tick() {
+      if (mode !== "normal") { clearInterval(timer); return; }
       var left = getN("until") - Date.now();
-      if (left <= 0) {
+      if (left <= 0 || adminDevice()) {
         clearInterval(timer);
         keypad.classList.remove("blocked");
-        msg.style.color = ""; msg.textContent = "";
+        setMsg("");
         return;
       }
-      msg.style.color = ""; msg.textContent = "Blocked! Try again in " + fmt(left);
+      setMsg("Blocked! Try again in " + fmt(left));
     }
     tick();
     timer = setInterval(tick, 1000);
+  }
+
+  function enterGames() {
+    sessionStorage.setItem("allgames-unlocked", "yes");
+    resetLock();
+    document.body.classList.remove("locked");
+    window.scrollTo(0, 0);
   }
 
   if (sessionStorage.getItem("allgames-unlocked") === "yes") {
@@ -492,41 +542,130 @@
     var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
     return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
+
+  // ----- normal / admin code checking -----
   async function check() {
-    if (!code || blocked()) return;
-    if (await sha256(code) === HASH) {
-      msg.style.color = "#38b000"; msg.textContent = "Correct!";
-      dots.classList.add("ok");
-      sessionStorage.setItem("allgames-unlocked", "yes");
-      setN("fails", 0); setN("level", 0); setN("until", 0);
-      setTimeout(function () { document.body.classList.remove("locked"); window.scrollTo(0, 0); }, 500);
-    } else {
-      dots.classList.remove("shake"); void dots.offsetWidth; dots.classList.add("shake");
-      code = ""; draw();
-      var fails = getN("fails") + 1;
-      if (fails >= TRIES) {
-        var level = getN("level");
-        setN("until", Date.now() + LOCKS[Math.min(level, LOCKS.length - 1)]);
-        setN("level", level + 1);
-        setN("fails", 0);
-        showBlock();
+    if (!code) return;
+    var entered = code;
+    code = ""; draw();
+    var h = await sha256(entered);
+
+    if (mode === "admin") {
+      if (h === ADMIN_HASH) { adminFails = 0; openPanel(); return; }
+      shake();
+      adminFails++;
+      if (adminFails >= ADMIN_TRIES) {
+        adminDisabled = true;
+        normalMode();
+        setMsg("Admin login locked", "#ff4d6d");
+        if (blocked()) setTimeout(showBlock, 1500);
       } else {
-        setN("fails", fails);
-        var left = TRIES - fails;
-        msg.style.color = ""; msg.textContent = "Wrong code! " + left + (left === 1 ? " try" : " tries") + " left";
+        var al = ADMIN_TRIES - adminFails;
+        setMsg("Wrong admin code! " + al + (al === 1 ? " try" : " tries") + " left");
       }
+      return;
+    }
+
+    if (blocked()) return;
+    if (h === HASH) {
+      setMsg("Correct!", "#38b000");
+      dots.classList.add("ok");
+      setTimeout(enterGames, 500);
+      return;
+    }
+    shake();
+    if (adminDevice()) { setMsg("Wrong code, try again"); return; }   // admin device: never blocked
+    var fails = getN("fails") + 1;
+    if (fails >= TRIES) {
+      var level = getN("level");
+      setN("until", Date.now() + LOCKS[Math.min(level, LOCKS.length - 1)]);
+      setN("level", level + 1);
+      setN("fails", 0);
+      showBlock();
+    } else {
+      setN("fails", fails);
+      var left = TRIES - fails;
+      setMsg("Wrong code! " + left + (left === 1 ? " try" : " tries") + " left");
     }
   }
   function press(k) {
-    if (blocked()) return;
-    if (k === "clear") { code = ""; msg.textContent = ""; }
+    if (mode === "panel") return;
+    if (mode === "normal" && blocked()) return;
+    if (k === "clear") { code = ""; setMsg(""); }
     else if (k === "back") { code = code.slice(0, -1); }
     else if (k === "enter") { check(); return; }
-    else if (code.length < LEN) { code += k; msg.textContent = ""; }
+    else if (code.length < LEN) { code += k; setMsg(""); }
     draw();
     if (code.length === LEN) check();
   }
-  document.getElementById("keypad").addEventListener("click", function (e) {
+
+  // ----- admin mode -----
+  function adminMode() {
+    if (adminDisabled) { setMsg("Admin login locked", "#ff4d6d"); return; }
+    mode = "admin";
+    clearInterval(timer);
+    code = ""; draw();
+    gate.classList.add("admin");
+    keypad.classList.remove("blocked");
+    title.textContent = "Admin";
+    sub.textContent = "Enter the admin code";
+    cancelAdmin.classList.remove("hidden");
+    setMsg("");
+  }
+  function normalMode() {
+    mode = "normal";
+    code = ""; draw();
+    gate.classList.remove("admin");
+    title.textContent = "Main Menu";
+    sub.textContent = "Enter the passcode to get in";
+    [dots, msg, keypad, sub].forEach(function (el) { el.classList.remove("hidden"); });
+    cancelAdmin.classList.add("hidden");
+    panel.classList.add("hidden");
+    setMsg("");
+    if (blocked()) showBlock();
+  }
+  function openPanel() {
+    mode = "panel";
+    [dots, msg, keypad, sub, cancelAdmin].forEach(function (el) { el.classList.add("hidden"); });
+    panel.classList.remove("hidden");
+    title.textContent = "Admin Panel";
+    refreshPanel();
+  }
+  function refreshPanel() {
+    var until = getN("until"), now = Date.now();
+    var lines = [];
+    lines.push(until > now ? "🔒 Blocked for " + fmt(until - now) : "🔓 Not blocked");
+    lines.push("Wrong tries: " + getN("fails") + " / " + TRIES);
+    lines.push("Times blocked: " + getN("level"));
+    lines.push("This device: " + (adminDevice() ? "never gets blocked ✅" : "can be blocked"));
+    document.getElementById("status").innerHTML = lines.join("<br>");
+    var dev = document.getElementById("pDevice");
+    dev.textContent = adminDevice() ? "Never block this device: ON" : "Never block this device: OFF";
+    dev.classList.toggle("on", adminDevice());
+  }
+  document.getElementById("pGo").addEventListener("click", enterGames);
+  document.getElementById("pUnblock").addEventListener("click", function () { resetLock(); refreshPanel(); });
+  document.getElementById("pDevice").addEventListener("click", function () {
+    if (adminDevice()) localStorage.removeItem("allgames-admin-device");
+    else localStorage.setItem("allgames-admin-device", "yes");
+    refreshPanel();
+  });
+  document.getElementById("pBack").addEventListener("click", normalMode);
+  cancelAdmin.addEventListener("click", normalMode);
+  setInterval(function () { if (mode === "panel") refreshPanel(); }, 1000);
+
+  // Secret way in: tap the title 5 times quickly
+  var taps = 0, tapTimer = null;
+  title.addEventListener("click", function () {
+    if (mode !== "normal") return;
+    taps++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(function () { taps = 0; }, 1500);
+    if (taps >= 5) { taps = 0; adminMode(); }
+  });
+
+  // ----- input -----
+  keypad.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     press(b.dataset.k || b.textContent);
   });
@@ -535,7 +674,7 @@
     if (/^[0-9]$/.test(e.key)) press(e.key);
     else if (e.key === "Backspace") press("back");
     else if (e.key === "Enter") press("enter");
-    else if (e.key === "Escape") press("clear");
+    else if (e.key === "Escape") { if (mode === "admin") normalMode(); else press("clear"); }
   });
   draw();
   if (blocked()) showBlock();
