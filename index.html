@@ -111,6 +111,7 @@
   #panel .p-go { background: #38b000; }
   #panel .p-unblock { background: #e85d04; }
   #panel .p-device.on { background: #7b2cbf; }
+  #panel .p-block.on { background: #d00000; }
   .hidden { display: none !important; }
   .dots.ok .dot { background: #38b000; border-color: #38b000; }
 </style>
@@ -136,6 +137,7 @@
     <button class="p-go" id="pGo">▶ Go to games</button>
     <button class="p-unblock" id="pUnblock">Unblock now &amp; reset tries</button>
     <button class="p-device" id="pDevice"></button>
+    <button class="p-block" id="pBlock"></button>
     <button id="pBack">Back to Main Menu</button>
   </div>
 </div>
@@ -495,12 +497,14 @@
   function setN(k, v) { localStorage.setItem("allgames-" + k, String(v)); }
   function resetLock() { setN("fails", 0); setN("level", 0); setN("until", 0); }
   function adminDevice() { return localStorage.getItem("allgames-admin-device") === "yes"; }
+  // Blocked by the admin: stays blocked (no timer) until the admin unblocks it in the admin panel
+  function adminBlocked() { return localStorage.getItem("allgames-admin-blocked") === "yes"; }
   function fmt(ms) {
     var t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
     var pad = function (n) { return String(n).padStart(2, "0"); };
     return h ? h + ":" + pad(m) + ":" + pad(sec) : m + ":" + pad(sec);
   }
-  function blocked() { return !adminDevice() && Date.now() < getN("until"); }
+  function blocked() { return adminBlocked() || (!adminDevice() && Date.now() < getN("until")); }
   function setMsg(text, color) { msg.style.color = color || ""; msg.textContent = text; }
   function shake() { dots.classList.remove("shake"); void dots.offsetWidth; dots.classList.add("shake"); }
 
@@ -510,6 +514,7 @@
     code = ""; draw();
     function tick() {
       if (mode !== "normal") { clearInterval(timer); return; }
+      if (adminBlocked()) { setMsg("🚫 This device has been blocked"); return; }
       var left = getN("until") - Date.now();
       if (left <= 0 || adminDevice()) {
         clearInterval(timer);
@@ -652,7 +657,8 @@
   function refreshPanel() {
     var until = getN("until"), now = Date.now();
     var lines = [];
-    lines.push(until > now ? "🔒 Blocked for " + fmt(until - now) : "🔓 Not blocked");
+    lines.push(adminBlocked() ? "🚫 Blocked by admin (until you unblock it)"
+             : until > now ? "🔒 Blocked for " + fmt(until - now) : "🔓 Not blocked");
     lines.push("Wrong tries: " + getN("fails") + " / " + TRIES);
     lines.push("Times blocked: " + getN("level"));
     lines.push("This device: " + (adminDevice() ? "never gets blocked ✅" : "can be blocked"));
@@ -660,12 +666,26 @@
     var dev = document.getElementById("pDevice");
     dev.textContent = adminDevice() ? "Never block this device: ON" : "Never block this device: OFF";
     dev.classList.toggle("on", adminDevice());
+    var blk = document.getElementById("pBlock");
+    blk.textContent = adminBlocked() ? "🚫 Block this device: ON" : "🚫 Block this device: OFF";
+    blk.classList.toggle("on", adminBlocked());
   }
   document.getElementById("pGo").addEventListener("click", enterGames);
-  document.getElementById("pUnblock").addEventListener("click", function () { resetLock(); refreshPanel(); });
+  document.getElementById("pUnblock").addEventListener("click", function () {
+    resetLock(); localStorage.removeItem("allgames-admin-blocked"); refreshPanel();
+  });
   document.getElementById("pDevice").addEventListener("click", function () {
     if (adminDevice()) localStorage.removeItem("allgames-admin-device");
-    else localStorage.setItem("allgames-admin-device", "yes");
+    else { localStorage.setItem("allgames-admin-device", "yes"); localStorage.removeItem("allgames-admin-blocked"); }
+    refreshPanel();
+  });
+  document.getElementById("pBlock").addEventListener("click", function () {
+    if (adminBlocked()) localStorage.removeItem("allgames-admin-blocked");
+    else {
+      localStorage.setItem("allgames-admin-blocked", "yes");
+      localStorage.removeItem("allgames-admin-device");   // a blocked device can't also be "never blocked"
+      sessionStorage.removeItem("allgames-unlocked");
+    }
     refreshPanel();
   });
   document.getElementById("pBack").addEventListener("click", normalMode);
